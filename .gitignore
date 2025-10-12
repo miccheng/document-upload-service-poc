@@ -1,0 +1,23 @@
+# Node.js
+node_modules/
+dist/
+build/
+*.log
+.env*
+
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Test/coverage
+coverage/
+
+# Ignore local S3/MinIO data
+minio/
+
+# Ignore database files (if any local)
+pgdata/

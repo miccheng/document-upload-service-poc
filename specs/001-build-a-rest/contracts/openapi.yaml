@@ -1,0 +1,118 @@
+openapi: 3.0.3
+info:
+  title: File Upload/Download API
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /files:
+    post:
+      summary: Upload a file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: File uploaded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  uuid:
+                    type: string
+                    description: Unique file identifier (UUID)
+        '400':
+          description: Invalid request
+        '401':
+          description: Unauthorized
+        '413':
+          description: File too large
+      security:
+        - bearerAuth: []
+  /files/{uuid}:
+    get:
+      summary: Download a file by UUID
+      parameters:
+        - in: path
+          name: uuid
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File download
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: File not found
+        '401':
+          description: Unauthorized
+      security:
+        - bearerAuth: []
+    delete:
+      summary: Delete a file by UUID
+      parameters:
+        - in: path
+          name: uuid
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: File deleted
+        '404':
+          description: File not found
+        '401':
+          description: Unauthorized
+      security:
+        - bearerAuth: []
+  /files:
+    get:
+      summary: List all files for the authenticated user
+      responses:
+        '200':
+          description: List of files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FileMetadata'
+        '401':
+          description: Unauthorized
+      security:
+        - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    FileMetadata:
+      type: object
+      properties:
+        uuid:
+          type: string
+        original_file_name:
+          type: string
+        stored_file_name:
+          type: string
+        size:
+          type: integer
+        upload_date:
+          type: string
+          format: date-time
+        content_type:
+          type: string
