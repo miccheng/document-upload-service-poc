@@ -6,6 +6,21 @@ servers:
   - url: /api
 paths:
   /files:
+    get:
+      summary: List all files for the authenticated user
+      responses:
+        '200':
+          description: List of files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FileMetadata'
+        '401':
+          description: Unauthorized
+      security:
+        - bearerAuth: []
     post:
       summary: Upload a file
       requestBody:
@@ -73,22 +88,6 @@ paths:
           description: File deleted
         '404':
           description: File not found
-        '401':
-          description: Unauthorized
-      security:
-        - bearerAuth: []
-  /files:
-    get:
-      summary: List all files for the authenticated user
-      responses:
-        '200':
-          description: List of files
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/FileMetadata'
         '401':
           description: Unauthorized
       security:
