@@ -16,7 +16,7 @@ import { UsersModule } from './users/users.module';
       password: process.env.POSTGRES_PASSWORD,
       database: process.env.POSTGRES_DB,
       autoLoadEntities: true,
-      synchronize: false,
+      synchronize: (process.env.NODE_ENV == 'development'),
     }),
   FilesModule,
   AuthModule,

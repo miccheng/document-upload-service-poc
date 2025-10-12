@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { FileEntity } from './file.entity';
@@ -16,12 +16,14 @@ const bucket = process.env.S3_BUCKET || 'sdd-demo-files';
 
 @Injectable()
 export class FilesService {
+  private readonly logger = new Logger(FilesService.name);
   constructor(
     @InjectRepository(FileEntity)
     private readonly fileRepository: Repository<FileEntity>,
   ) {}
 
   async uploadFile(file: any, userId: string): Promise<string> {
+    this.logger.log(`Uploading file for user: ${userId}, originalName: ${file.originalname}`);
     // Generate UUID
     const uuid = uuidv4();
     // Extract extension
@@ -50,26 +52,35 @@ export class FilesService {
       metadata: {},
     });
     await this.fileRepository.save(entity);
+    this.logger.log(`File uploaded and metadata saved: uuid=${uuid}`);
     return uuid;
   }
 
   async downloadFile(uuid: string): Promise<{stream: NodeJS.ReadableStream, contentType: string, originalName: string} | null> {
+    this.logger.log(`Downloading file: uuid=${uuid}`);
     const file = await this.fileRepository.findOneBy({ uuid });
-    if (!file) return null;
+    if (!file) {
+      this.logger.warn(`File not found in DB: uuid=${uuid}`);
+      return null;
+    }
     try {
       const stream = await minioClient.getObject(bucket, file.stored_file_name);
+      this.logger.log(`File stream ready: uuid=${uuid}`);
       return {
         stream,
         contentType: file.content_type || 'application/octet-stream',
         originalName: file.original_file_name,
       };
     } catch (err) {
+      this.logger.error(`Error downloading file: uuid=${uuid}, error=${err}`);
       return null;
     }
   }
 
   async listFiles(userId: string): Promise<any[]> {
+    this.logger.log(`Listing files for user: ${userId}`);
     const files = await this.fileRepository.find({ where: { user_id: userId } });
+    this.logger.log(`Files listed: count=${files.length}`);
     return files.map(f => ({
       uuid: f.uuid,
       original_file_name: f.original_file_name,

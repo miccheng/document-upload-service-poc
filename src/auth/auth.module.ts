@@ -10,7 +10,7 @@ import { AuthController } from './auth.controller';
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'your-jwt-secret',
-      signOptions: { expiresIn: process.env.JWT_EXPIRES_IN || '1h' },
+      signOptions: { expiresIn: parseInt(process.env.JWT_EXPIRES_IN!) || 3600 },
     }),
   ],
   providers: [AuthService, JwtStrategy],

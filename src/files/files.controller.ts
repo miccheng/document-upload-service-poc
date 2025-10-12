@@ -1,4 +1,4 @@
-import { Controller, Post, UploadedFile, UseInterceptors, Body, Req, Res, HttpStatus, Get, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, UploadedFile, UseInterceptors, Body, Req, Res, HttpStatus, Get, Param, UseGuards, Logger } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { FilesService } from './files.service';
@@ -7,6 +7,7 @@ import { Request, Response } from 'express';
 
 @Controller('files')
 export class FilesController {
+  private readonly logger = new Logger(FilesController.name);
   constructor(private readonly filesService: FilesService) {}
 
   @Post()
@@ -18,14 +19,16 @@ export class FilesController {
     @Req() req: Request,
     @Res() res: Response
   ) {
-    // Validate file size (max 50MB)
+  this.logger.log('POST /files uploadFile called');
+  // Validate file size (max 50MB)
     if (!file || file.size > 50 * 1024 * 1024) {
       return res.status(HttpStatus.BAD_REQUEST).json({ message: 'File is required and must be <= 50MB.' });
     }
     // TODO: Replace with real user ID from auth
     const userId = '00000000-0000-0000-0000-000000000000';
-    const uuid = await this.filesService.uploadFile(file, userId);
-    return res.status(HttpStatus.CREATED).json({ uuid });
+  const uuid = await this.filesService.uploadFile(file, userId);
+  this.logger.log(`File uploaded: uuid=${uuid}`);
+  return res.status(HttpStatus.CREATED).json({ uuid });
   }
 
   @Get(':uuid')
@@ -34,13 +37,16 @@ export class FilesController {
     @Param('uuid') uuid: string,
     @Res() res: Response
   ) {
-    const fileStream = await this.filesService.downloadFile(uuid);
+  this.logger.log(`GET /files/${uuid} downloadFile called`);
+  const fileStream = await this.filesService.downloadFile(uuid);
     if (!fileStream) {
-      return res.status(HttpStatus.NOT_FOUND).json({ message: 'File not found' });
+  this.logger.warn(`File not found: uuid=${uuid}`);
+  return res.status(HttpStatus.NOT_FOUND).json({ message: 'File not found' });
     }
     res.setHeader('Content-Type', fileStream.contentType);
     res.setHeader('Content-Disposition', `attachment; filename="${fileStream.originalName}"`);
-    fileStream.stream.pipe(res);
+  this.logger.log(`File download started: uuid=${uuid}`);
+  fileStream.stream.pipe(res);
   }
 
   @Get()
@@ -48,7 +54,9 @@ export class FilesController {
   async listFiles(@Req() req: Request, @Res() res: Response) {
     // TODO: Replace with real user ID from auth
     const userId = '00000000-0000-0000-0000-000000000000';
-    const files = await this.filesService.listFiles(userId);
-    return res.status(HttpStatus.OK).json(files);
+  this.logger.log('GET /files listFiles called');
+  const files = await this.filesService.listFiles(userId);
+  this.logger.log(`Files listed: count=${files.length}`);
+  return res.status(HttpStatus.OK).json(files);
   }
 }
