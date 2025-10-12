@@ -19,17 +19,7 @@ const logger = winston.createLogger({
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
-    logger: WinstonModule.createLogger({
-      transports: [
-        new winston.transports.Console({
-          format: winston.format.combine(
-            winston.format.timestamp(),
-            winston.format.colorize(),
-            winston.format.simple(),
-          ),
-        }),
-      ],
-    }),
+    logger,
   });
 
   const config = new DocumentBuilder()
