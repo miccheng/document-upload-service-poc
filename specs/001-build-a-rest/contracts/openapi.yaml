@@ -3,7 +3,7 @@ info:
   title: File Upload/Download API
   version: 1.0.0
 servers:
-  - url: /api
+  - url: http://localhost:3000/api
 paths:
   /files:
     get:
